@@ -68,7 +68,7 @@
                 '<p class="text-xs text-slate-500">收件顧客：<strong class="text-slate-800">' + custName + ' (' + rawPhone + ')</strong></p>' +
                 '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-700 leading-relaxed break-all">' + smsBody + '</div>' +
                 '<a href="' + smsHref + '" class="block w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition">📲 點此打開手機簡訊傳送</a>' +
-                '<button type="button" id="btnCopyQuickSms" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs transition">📋 複製簡訊文字</button>' +
+                '<button type="button" id="btnCopyQuickSms" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs transition">📋 複製簡訊文字</button>' +
                 '<button type="button" onclick="document.getElementById(\'quickSmsBridgeOverlay\').remove()" class="w-full py-2 text-xs text-slate-400 hover:text-slate-600">關閉視窗並進入排程看板</button>' +
               '</div>';
             document.body.appendChild(overlay);
@@ -91,6 +91,13 @@
       darkMode: 'class',
       theme: {
         extend: {
+          // 全站字級放大一級（只放大文字，間距與版面比例不變）
+          fontSize: {
+            xs: ['0.875rem', { lineHeight: '1.3rem' }],
+            sm: ['1rem', { lineHeight: '1.5rem' }],
+            base: ['1.125rem', { lineHeight: '1.65rem' }],
+            lg: ['1.25rem', { lineHeight: '1.75rem' }]
+          },
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif']
           },
@@ -138,6 +145,16 @@
     @keyframes pulse-subtle {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.65; }
+    }
+    /* 寫死像素的小字一併放大 */
+    .text-\[9px\] { font-size: 12px !important; }
+    .text-\[10px\] { font-size: 12.5px !important; }
+    .text-\[11px\] { font-size: 13px !important; }
+    /* 淺灰字加深，白底對比約 4.8:1 */
+    .text-slate-400 { color: #64748b !important; }
+    /* iPhone 輸入框小於 16px 會自動放大畫面 */
+    @media (max-width: 767px) {
+      input:not([type="checkbox"]), select, textarea { font-size: 16px !important; }
     }
     .animate-pulse-subtle {
       animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -188,14 +205,14 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <span class="text-sm sm:text-base font-bold tracking-tight text-slate-900">江夏排程</span>
-          <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-50 text-brand-700 border border-brand-200 font-medium">板橋館</span>
+          <span class="text-sm sm:text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">江夏排程</span>
+          <span class="hidden sm:inline text-[10px] px-1.5 py-0.2 rounded-full bg-rose-50 text-brand-700 border border-brand-200 font-medium whitespace-nowrap">板橋館</span>
           <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block ml-1" title="Google 雲端日曆連線正常"></span>
         </div>
       </div>
 
       <!-- Desktop View Switcher Nav (桌機版顯示，手機版收納至選單) -->
-      <nav class="hidden md:flex bg-slate-100/90 p-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
+      <nav class="hidden lg:flex bg-slate-100/90 p-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
         <button onclick="app.switchView('timeline')" id="viewBtn-timeline" class="px-3.5 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-sm border border-slate-200/60 flex items-center gap-1.5">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i>
           <span>日曆排程</span>
@@ -211,15 +228,15 @@
       </nav>
 
       <!-- Action Controls (極簡單一同步按鈕 ＆ 新增預約 ＆ 選單) -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- 單一雙向同步按鈕：一鍵自動完成「推播至日曆 ＋ 從日曆拉取」 -->
-        <button type="button" onclick="app.syncFromCloudManual()" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-bold transition" title="一鍵雙向同步 Google 日曆">
+        <button type="button" onclick="app.syncFromCloudManual()" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition" title="一鍵雙向同步 Google 日曆">
           <i id="cloudSyncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i>
           <span>同步日曆</span>
         </button>
 
         <!-- New Booking CTA -->
-        <button onclick="app.openModal('bookingModal')" class="flex items-center gap-1 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm shadow-brand-500/30 transition">
+        <button onclick="app.openModal('bookingModal')" class="flex items-center gap-1 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm shadow-brand-500/30 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>新增預約</span>
         </button>
@@ -234,7 +251,7 @@
           <!-- Dropdown Popover Menu (極簡收納) -->
           <div id="menuDropdownPanel" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
             <!-- 手機版視圖切換 -->
-            <div class="md:hidden px-2 py-1.5 border-b border-slate-100 space-y-0.5">
+            <div class="lg:hidden px-2 py-1.5 border-b border-slate-100 space-y-0.5">
               <div class="text-[10px] font-bold text-slate-400 px-2 py-0.5">畫面切換</div>
               <button onclick="app.switchViewFromMenu('timeline')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold transition text-left">
                 <i data-lucide="calendar" class="w-4 h-4 text-brand-600"></i>
@@ -347,9 +364,9 @@
           <div class="flex items-center gap-2">
             <div class="w-2.5 h-2.5 rounded-full bg-brand-600"></div>
             <h3 class="text-sm font-bold text-slate-900">江夏板橋館・賴師傅營業排程 (11~12月 週一至週四 14:00 ~ 22:00 ｜ 週五回總部支援)</h3>
-            <span class="text-xs text-slate-400 font-normal">｜ 支援 30 分鐘間隔・最後預約 21:30</span>
+            <span class="hidden sm:inline text-xs text-slate-400 font-normal">｜ 支援 30 分鐘間隔・最後預約 21:30</span>
           </div>
-          <div class="flex items-center gap-3 text-xs text-slate-600">
+          <div class="hidden md:flex items-center gap-3 text-xs text-slate-600 whitespace-nowrap">
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>已確認</span>
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-500"></span>已到店</span>
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-500"></span>已完成</span>
@@ -398,17 +415,20 @@
     <div id="view-reports" class="hidden space-y-5">
       <!-- 1. 週期切換選單與時間區間 -->
       <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-subtle flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="filter" class="w-4 h-4 text-brand-600"></i>
             <span>統計計算週期：</span>
           </span>
-          <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1 text-xs font-semibold">
+          <div class="inline-flex flex-wrap p-1 bg-slate-100 rounded-xl gap-1 text-xs font-semibold">
             <button type="button" id="btnReportWeek" onclick="app.setReportPeriod('week')" class="px-3 py-1.5 rounded-lg transition bg-white text-brand-700 shadow-subtle">
               📅 本週報表
             </button>
             <button type="button" id="btnReportMonth" onclick="app.setReportPeriod('month')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900">
               🗓️ 本月報表
+            </button>
+            <button type="button" id="btnReportLastmonth" onclick="app.setReportPeriod('lastmonth')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900">
+              ⏪ 上月報表
             </button>
             <button type="button" id="btnReportToday" onclick="app.setReportPeriod('today')" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900">
               ☀️ 今日報表
@@ -421,6 +441,19 @@
         <div class="text-xs font-medium text-slate-600 flex items-center gap-1.5 bg-slate-50 px-3.5 py-1.5 rounded-xl border border-slate-200">
           <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>
           <span id="reportPeriodRangeText">載入週期中...</span>
+        </div>
+        <!-- 自訂搜尋區間 -->
+        <div class="w-full flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 text-xs">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="search" class="w-4 h-4 text-brand-600"></i>
+            <span>搜尋區間：</span>
+          </span>
+          <input type="date" id="reportStartDate" aria-label="開始日期" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-900 focus:outline-none focus:border-brand-500 transition">
+          <span class="text-slate-500">至</span>
+          <input type="date" id="reportEndDate" aria-label="結束日期" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-900 focus:outline-none focus:border-brand-500 transition">
+          <button type="button" id="btnReportCustom" onclick="app.applyReportCustomRange()" class="px-3.5 py-1.5 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition active:scale-95">
+            查詢
+          </button>
         </div>
       </div>
 
@@ -700,8 +733,8 @@
               </p>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap justify-end">
-              <button type="button" onclick="app.toggleDetailEditCustomerPanel()" id="btnDetailEditCustomer" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 shadow-subtle transition flex items-center gap-1 active:scale-95" title="直接展開編輯顧客姓名、電話、到店次數與基本資料">
-                <i data-lucide="user-cog" class="w-3.5 h-3.5 text-amber-700"></i>
+              <button type="button" onclick="app.toggleDetailEditCustomerPanel()" id="btnDetailEditCustomer" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-subtle transition flex items-center gap-1 active:scale-95" title="直接展開編輯顧客姓名、電話、到店次數與基本資料">
+                <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-500"></i>
                 <span id="btnDetailEditCustText">編輯客戶資料</span>
               </button>
               <button type="button" onclick="app.toggleLineBindPanel()" id="btnDetailBindLine" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-subtle transition flex items-center gap-1 active:scale-95" title="從 LINE@ 官方帳號好友名單主動配對連結此顧客">
@@ -823,30 +856,30 @@
         </div>
 
         <!-- Appointment Time & Reschedule Bar (時段顯示與直接改時間) -->
-        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2.5 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2">
-              <i data-lucide="clock" class="w-4 h-4 text-amber-700"></i>
-              <span class="font-bold text-amber-950">預約時段：</span>
-              <span id="detailTimeRange" class="font-mono font-bold text-amber-900 text-sm">--</span>
+              <i data-lucide="clock" class="w-4 h-4 text-slate-500"></i>
+              <span class="font-bold text-slate-700">預約時段：</span>
+              <span id="detailTimeRange" class="font-mono font-bold text-slate-800 text-sm">--</span>
             </div>
-            <button type="button" onclick="app.toggleEditTimeMode()" id="btnToggleEditTime" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-xs shadow-subtle transition flex items-center gap-1 active:scale-95">
-              <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-amber-700"></i>
+            <button type="button" onclick="app.toggleEditTimeMode()" id="btnToggleEditTime" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs shadow-subtle transition flex items-center gap-1 active:scale-95">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-slate-500"></i>
               <span id="btnEditTimeText">修改預約時間</span>
             </button>
           </div>
 
           <!-- 隱藏的改時間面板 (點擊展開) -->
-          <div id="detailEditTimePanel" class="hidden pt-2 border-t border-amber-200 space-y-2">
-            <div class="grid grid-cols-2 gap-2">
+          <div id="detailEditTimePanel" class="hidden pt-2 border-t border-slate-200 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold text-amber-900 mb-0.5">更改日期</label>
-                <input type="date" id="detailNewDate" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-brand-500 transition">
+                <label class="block text-[11px] font-bold text-slate-800 mb-0.5">更改日期</label>
+                <input type="date" id="detailNewDate" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-brand-500 transition">
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-amber-900 mb-0.5">更改開始時間 (含 21:30)</label>
+                <label class="block text-[11px] font-bold text-slate-800 mb-0.5">更改開始時間 (含 21:30)</label>
                 <div class="flex items-center gap-1">
-                  <select id="detailNewTimeSelect" onchange="const t=document.getElementById('detailNewTime'); if(t) t.value=this.value;" class="w-full bg-white border border-amber-300 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-brand-500 transition">
+                  <select id="detailNewTimeSelect" onchange="const t=document.getElementById('detailNewTime'); if(t) t.value=this.value;" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-brand-500 transition">
                     <option value="14:00">14:00</option>
                     <option value="14:30">14:30</option>
                     <option value="15:00">15:00</option>
@@ -864,15 +897,15 @@
                     <option value="21:00">21:00 (9:00)</option>
                     <option value="21:30">21:30 (9:30)</option>
                   </select>
-                  <input type="time" id="detailNewTime" step="1800" onchange="const s=document.getElementById('detailNewTimeSelect'); if(s) s.value=this.value;" class="w-24 bg-white border border-amber-300 rounded-lg px-1.5 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-brand-500 transition">
+                  <input type="time" id="detailNewTime" step="1800" onchange="const s=document.getElementById('detailNewTimeSelect'); if(s) s.value=this.value;" class="w-24 bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-brand-500 transition">
                 </div>
               </div>
             </div>
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[10px] text-amber-800">※ 改時間將自動釋出原本時段，並同步推播至 Google 日曆</span>
-              <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-[10px] text-slate-600">※ 改時間將自動釋出原本時段，並同步推播至 Google 日曆</span>
+              <div class="flex items-center gap-1.5 ml-auto whitespace-nowrap">
                 <button type="button" onclick="app.toggleEditTimeMode(false)" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-700 text-xs">取消</button>
-                <button type="button" onclick="app.saveRescheduledTime()" id="btnConfirmReschedule" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1">
+                <button type="button" onclick="app.saveRescheduledTime()" id="btnConfirmReschedule" class="px-3 py-1 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1">
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                   <span>確認改期</span>
                 </button>
@@ -906,8 +939,8 @@
                 清空重選
               </button>
             </div>
-            <!-- 14 個調理部位按鈕群 (響應式排列) -->
-            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="detailBodyPartsGrid">
+            <!-- 15 個調理部位按鈕群 (固定 3 欄) -->
+            <div class="grid grid-cols-3 gap-1.5" id="detailBodyPartsGrid">
               <!-- Dynamically populated via JS -->
             </div>
             <!-- 自動總結卡片 -->
@@ -921,8 +954,8 @@
           </div>
 
           <!-- 3. 對應金額連動與確認 -->
-          <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between">
-            <div class="flex items-center gap-2">
+          <div class="pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 whitespace-nowrap">
               <span class="text-slate-700 font-bold">預約應收金額：</span>
               <div class="relative flex items-center">
                 <span class="text-xs text-slate-400 mr-1">NT$</span>
@@ -943,18 +976,14 @@
               <i data-lucide="file-edit" class="w-3.5 h-3.5 text-brand-600"></i>
               <span>主訴症狀 ＆ 調理備忘 / 健康紀錄：</span>
             </span>
-            <button onclick="app.toggleEditDetailNotes()" id="btnToggleEditNotes" class="text-[11px] text-brand-600 hover:text-brand-700 font-semibold hover:underline">
-              填寫備忘紀錄
-            </button>
           </div>
-          <div id="detailNotesDisplay" class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 leading-relaxed font-normal min-h-[44px]">
-            <span class="text-slate-400 italic">（留空白，待師傅現場調理時/調理完成後填寫紀錄）</span>
-          </div>
-          <div id="detailNotesEditArea" class="hidden space-y-2">
-            <textarea id="detailNotesInput" rows="3" placeholder="請在此記錄顧客主訴症狀、調理過程備忘或身體注意事項（例如：習慣中重力道、斜方肌放鬆後頸部活動度改善...）" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition"></textarea>
+          <div id="detailNotesDisplay" class="hidden mb-2 p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs leading-relaxed"></div>
+          <div class="space-y-2">
+            <textarea id="detailNotesInput" rows="4" oninput="app.onDetailNotesInput()" placeholder="直接點這裡就能記錄：主訴症狀、調理過程備忘或身體注意事項（例如：習慣中重力道、斜方肌放鬆後頸部活動度改善...）" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 leading-relaxed focus:outline-none focus:border-brand-500 transition"></textarea>
+            <div id="detailNotesDirtyHint" role="status" class="hidden p-2.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-900 text-sm font-bold">⚠️ 內容已修改，記得按「儲存」！</div>
             <div class="flex justify-end gap-2">
-              <button onclick="app.toggleEditDetailNotes(false)" class="px-2.5 py-1 text-xs text-slate-500 hover:text-slate-700">取消</button>
-              <button onclick="app.saveDetailNotes()" class="px-3 py-1 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">儲存並同步至 CRM</button>
+              <button type="button" onclick="app.revertDetailNotes()" id="btnRevertNotes" class="hidden px-3 py-2 text-xs text-slate-500 hover:text-slate-700">還原</button>
+              <button type="button" onclick="app.saveDetailNotes()" id="btnSaveNotes" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-bold shadow-sm transition">儲存病歷紀錄</button>
             </div>
           </div>
         </div>
@@ -963,9 +992,9 @@
         <div id="detailPastHistorySection" class="pt-3 border-t border-slate-100 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs text-slate-700 font-bold flex items-center gap-1.5">
-              <i data-lucide="history" class="w-3.5 h-3.5 text-amber-600"></i>
+              <i data-lucide="history" class="w-3.5 h-3.5 text-slate-500"></i>
               <span>過往到店病歷紀錄：</span>
-              <span id="detailPastHistoryCountBadge" class="px-2 py-0.2 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">0 筆</span>
+              <span id="detailPastHistoryCountBadge" class="px-2 py-0.2 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">0 筆</span>
             </span>
             <button type="button" id="btnDetailOpenFullHistory" class="text-[11px] text-brand-600 hover:text-brand-700 font-bold hover:underline flex items-center gap-1">
               <span>展開完整病歷卡</span>
@@ -979,21 +1008,21 @@
 
         <!-- Quick Status Update & Actions -->
         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="app.rebookFromDetail()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5 shadow-subtle active:scale-95">
-            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-amber-700"></i>
+          <button type="button" onclick="app.rebookFromDetail()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition flex items-center gap-1.5 shadow-subtle active:scale-95">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-slate-500"></i>
             <span>預約下次</span>
           </button>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-end gap-2">
             <button onclick="app.updateBookingStatus('已到店')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 transition">
               標記已到店
             </button>
             <button onclick="app.updateBookingStatus('已完成')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition">
               完成調理
             </button>
-            <button onclick="app.updateBookingStatus('已取消')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            <button onclick="app.updateBookingStatus('已取消')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-rose-400 transition">
               取消此預約
             </button>
-            <button onclick="app.deleteBookingFromDetail()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-subtle transition flex items-center gap-1 active:scale-95">
+            <button onclick="app.deleteBookingFromDetail()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-rose-400 shadow-subtle transition flex items-center gap-1 active:scale-95">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               <span>刪除排程</span>
             </button>
@@ -1011,13 +1040,13 @@
         <!-- Header -->
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+            <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
               <i data-lucide="clipboard-list" class="w-4 h-4"></i>
             </div>
             <div>
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <span id="histCustomerName">顧客姓名</span>
-                <span id="histVisitCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">來訪 1 次</span>
+                <span id="histVisitCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">來訪 1 次</span>
               </h3>
               <p id="histCustomerPhone" class="text-[11px] text-slate-500 font-mono">0952321456</p>
             </div>
@@ -1073,8 +1102,8 @@
             關閉
           </button>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="app.editCustomerFromHistory()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 shadow-subtle transition active:scale-95 flex items-center gap-1">
-              <i data-lucide="user-cog" class="w-3.5 h-3.5 text-amber-700"></i>
+            <button type="button" onclick="app.editCustomerFromHistory()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-subtle transition active:scale-95 flex items-center gap-1">
+              <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-500"></i>
               <span>編輯客戶資料</span>
             </button>
             <button type="button" id="btnHistQuickBook" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-subtle transition active:scale-95 flex items-center gap-1">
@@ -1384,12 +1413,13 @@
       { name: "【免費】檢查評估諮詢", shortName: "【免費】評估", price: 0 }
     ];
 
+    // 排列順序對應 3 欄按鈕網格：軀幹一列，其後「肩肘腕 / 髖膝踝」左右各一列
     const BODY_PART_OPTIONS = [
-      "頸背腰", "左肩", "左肘", "左腕",
+      "頸部", "腰部", "骨盆",
+      "左肩", "左肘", "左腕",
       "右肩", "右肘", "右腕",
       "左髖", "左膝", "左踝",
-      "右髖", "右膝", "右踝",
-      "骨盆"
+      "右髖", "右膝", "右踝"
     ];
 
     class JiangxiaBookingApp {
@@ -2102,23 +2132,23 @@
       // ==========================================
       // 詳情彈窗備忘即時編輯與同步 CRM
       // ==========================================
-      toggleEditDetailNotes(enable = true) {
-        const display = document.getElementById('detailNotesDisplay');
-        const editArea = document.getElementById('detailNotesEditArea');
-        const btn = document.getElementById('btnToggleEditNotes');
+      onDetailNotesInput() {
         const input = document.getElementById('detailNotesInput');
+        this.setDetailNotesDirty(input.value !== this._detailNotesOriginal);
+      }
 
-        if (enable && editArea.classList.contains('hidden')) {
-          editArea.classList.remove('hidden');
-          display.classList.add('hidden');
-          const b = this.bookings.find(x => x.id === this.activeDetailId);
-          input.value = (b && b.notes) ? b.notes : '';
-          btn.textContent = '關閉編輯';
-        } else {
-          editArea.classList.add('hidden');
-          display.classList.remove('hidden');
-          btn.textContent = '編輯備忘';
-        }
+      setDetailNotesDirty(dirty) {
+        this._detailNotesDirtyId = dirty ? this.activeDetailId : null;
+        document.getElementById('detailNotesDirtyHint').classList.toggle('hidden', !dirty);
+        document.getElementById('btnRevertNotes').classList.toggle('hidden', !dirty);
+        const btn = document.getElementById('btnSaveNotes');
+        btn.classList.toggle('ring-4', dirty);
+        btn.classList.toggle('ring-amber-300', dirty);
+      }
+
+      revertDetailNotes() {
+        document.getElementById('detailNotesInput').value = this._detailNotesOriginal || '';
+        this.setDetailNotesDirty(false);
       }
 
       saveDetailNotes() {
@@ -2142,10 +2172,10 @@
           }
 
           this.saveState();
-          document.getElementById('detailNotesDisplay').innerHTML = newNotes 
-            ? newNotes 
-            : '<span class="text-slate-400 italic">（尚未填寫，待調理完成後填寫紀錄）</span>';
-          this.toggleEditDetailNotes(false);
+          this._detailNotesOriginal = newNotes;
+          document.getElementById('detailNotesInput').value = newNotes;
+          document.getElementById('detailNotesDisplay').classList.add('hidden');
+          this.setDetailNotesDirty(false);
           this.renderTimeline();
           this.renderCustomers();
           this.renderReports();
@@ -2400,10 +2430,10 @@
           const btn = document.getElementById(`viewBtn-${v}`);
           if (v === viewName) {
             el.classList.remove('hidden');
-            btn.className = 'px-3 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-sm border border-slate-200/60 font-semibold';
+            btn.className = 'px-3 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-sm border border-slate-200/60 font-semibold flex items-center gap-1.5';
           } else {
             el.classList.add('hidden');
-            btn.className = 'px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 font-medium';
+            btn.className = 'px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900 font-medium flex items-center gap-1.5';
           }
         });
         if (viewName === 'customers') this.renderCustomers();
@@ -2446,7 +2476,7 @@
         } else if (count >= 5) {
           return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">第 ${count} 次 (熟客)</span>`;
         } else {
-          return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">第 ${count} 次</span>`;
+          return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">第 ${count} 次</span>`;
         }
       }
 
@@ -2491,14 +2521,14 @@
       rebookFromDetail() {
         if (!this.activeDetailId) return;
         const id = this.activeDetailId;
-        this.closeModal('detailModal');
+        if (this.closeModal('detailModal') === false) return;
         this.rebookNext(id);
       }
 
       deleteBookingFromDetail() {
         if (!this.activeDetailId) return;
         const id = this.activeDetailId;
-        this.closeModal('detailModal');
+        if (this.closeModal('detailModal') === false) return;
         this.deleteBooking(id);
       }
 
@@ -2597,6 +2627,22 @@
         });
         const slotTimes = Array.from(slotSet).sort();
 
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const isToday = this.currentDateStr === `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const toDate = v => new Date(String(v).replace(' ', 'T'));
+        const nextBooking = isToday
+          ? dayBookings
+              .filter(b => b.status !== '已取消' && b.status !== '已完成' && toDate(b.end) > now)
+              .sort((a, b) => toDate(a.start) - toDate(b.start))[0]
+          : null;
+        // 時間往前走時更新標示（每分鐘）
+        if (!this._nextTimer) {
+          this._nextTimer = setInterval(() => {
+            if (this.currentView === 'timeline') this.renderTimeline();
+          }, 60000);
+        }
+
         // 判斷週末公休與 115/11/1~12/31 週五師傅回總部支援提示
         const dayOfWeek = this.currentDate.getDay();
         const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
@@ -2616,9 +2662,10 @@
         }
 
         const tableWrapper = document.createElement('div');
-        tableWrapper.className = 'overflow-x-auto';
 
         let rowsHtml = '';
+        let cardsHtml = '';   // 手機版：只放有預約的卡片
+        const freeSlots = []; // 手機版：空檔收在下方
 
         slotTimes.forEach((hourStr, idx) => {
           const slotStart = new Date(`${this.currentDateStr}T${hourStr}:00`);
@@ -2656,83 +2703,98 @@
                 ? '<span class="text-slate-400 font-mono tracking-widest font-bold">***</span>' 
                 : `<span class="font-bold text-slate-900">$${validPrice.toLocaleString()}</span>`;
 
+              const partsChips = (Array.isArray(b.bodyParts) ? b.bodyParts : [])
+                .map(p => `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold whitespace-nowrap">${p}</span>`).join('');
+              const lineBadge = (b.lineUserId || b.lineDisplayName)
+                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap" title="已連結 LINE@ (${b.lineDisplayName || '已綁定'})">LINE✓</span>`
+                : `<button type="button" onclick="app.showBookingDetail('${b.id}'); setTimeout(() => app.toggleLineBindPanel(true), 80);" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 border border-slate-200 whitespace-nowrap" title="尚未連結 LINE@，點擊連結">連結LINE</button>`;
+              const noteText = b.symptoms || b.notes || '';
+              const isDone = b.status === '已完成';
+              const isNext = !!nextBooking && b === nextBooking;
+              const nextLabel = isNext ? (toDate(b.start) <= now ? '現在這位' : '下一位') : '';
+
               rowsHtml += `
-                <tr class="hover:bg-slate-50/80 transition duration-150 border-b border-slate-100">
-                  <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                      <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i>
-                      <span>${startT}</span>
-                      <span class="text-[10px] text-slate-400 font-normal">~${endT}</span>
+                <tr class="${isNext ? 'bg-amber-100' : 'hover:bg-slate-50/80'} transition duration-150 border-b border-slate-100">
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    ${isNext ? `<div class="mb-1"><span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-900 text-xs font-bold">${nextLabel}</span></div>` : ''}
+                    <div class="font-bold text-slate-900 text-base">${startT}<span class="text-xs text-slate-400 font-normal ml-1">~${endT}</span></div>
+                    <div class="mt-1 flex items-center gap-1">
+                      <span class="px-2 py-0.5 rounded-full border ${badgeClass} text-[11px] font-semibold">${b.status}</span>
+                      <span class="text-[10px]" title="${b.syncStatus === 'pending' ? '待同步至 Google 日曆' : '已同步'}">${syncDot}</span>
                     </div>
                   </td>
-                  <td class="py-3 px-3 whitespace-nowrap">
-                    <span class="px-2 py-0.5 rounded-full border ${badgeClass} text-[10px] font-semibold">${b.status}</span>
-                    <span class="text-[10px] ml-1" title="${b.syncStatus === 'pending' ? '待同步至 Google 日曆' : '已同步'}">${syncDot}</span>
-                  </td>
-                  <td class="py-3 px-3 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" onclick="app.showBookingDetail('${b.id}')" class="font-bold text-slate-900 hover:text-brand-600 hover:underline flex items-center gap-1">
-                        <span>${b.customerName}</span>
-                      </button>
-                      ${(b.lineUserId || b.lineDisplayName) ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300" title="已連結 LINE@ (${b.lineDisplayName || '已綁定'})">LINE✓</span>` : `<button type="button" onclick="app.showBookingDetail('${b.id}'); setTimeout(() => app.toggleLineBindPanel(true), 80);" class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-500 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition" title="點擊連結 LINE@ 好友">+LINE</button>`}
+                  <td class="py-3 px-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button type="button" onclick="app.showBookingDetail('${b.id}')" class="font-bold text-slate-900 text-base hover:text-brand-600 hover:underline text-left">${b.customerName}</button>
+                      ${lineBadge}
                     </div>
+                    <div class="text-slate-500 font-mono text-[13px] mt-0.5 whitespace-nowrap">${b.phone}</div>
+                    <div class="mt-1">${visitBadge}</div>
                   </td>
-                  <td class="py-3 px-3 whitespace-nowrap text-slate-500 font-mono text-[11px]">
-                    ${b.phone}
+                  <td class="py-3 px-2 break-words">
+                    <div class="text-slate-700 font-semibold">${b.serviceItem}</div>
+                    ${partsChips ? `<div class="mt-1 flex flex-wrap gap-1">${partsChips}</div>` : ''}
+                    ${noteText ? `<div class="mt-1 text-slate-600 line-clamp-2" title="${String(noteText).replace(/"/g, '&quot;')}">${noteText}</div>` : ''}
                   </td>
-                  <td class="py-3 px-3 whitespace-nowrap">
-                    ${visitBadge}
-                  </td>
-                  <td class="py-3 px-3 text-brand-700 font-semibold text-xs whitespace-nowrap">
-                    ${b.serviceItem}
-                  </td>
-                  <td class="py-3 px-3 text-slate-600 text-xs max-w-[200px] truncate" title="${b.symptoms || b.notes || '無特殊主訴'}">
-                    ${b.symptoms || b.notes || '<span class="text-slate-300">─</span>'}
-                  </td>
-                  <td class="py-3 px-3 text-right whitespace-nowrap">
+                  <td class="py-3 px-2 text-right whitespace-nowrap">
                     ${priceDisplay}
                   </td>
-                  <td class="py-3 px-3 text-right whitespace-nowrap">
-                    <div class="flex items-center justify-end gap-1.5">
-                      <button type="button" onclick="app.rebookNext('${b.id}')" class="px-2.5 py-1 text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg transition active:scale-95 shadow-subtle flex items-center gap-1" title="預約下次回訪">
-                        <i data-lucide="calendar-plus" class="w-3 h-3 text-amber-700"></i>
-                        <span>預約下次</span>
+                  <td class="py-3 px-2">
+                    <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-end gap-1.5">
+                      <button type="button" onclick="app.rebookNext('${b.id}')" class="px-2.5 py-1.5 text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg transition active:scale-95 shadow-subtle whitespace-nowrap" title="預約下次回訪">
+                        預約下次
                       </button>
-                      <button type="button" onclick="app.showBookingDetail('${b.id}')" class="px-2 py-1 text-[11px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg transition active:scale-95 shadow-subtle">
-                        編輯
-                      </button>
-                      <button type="button" onclick="app.deleteBooking('${b.id}')" class="px-2 py-1 text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition active:scale-95 shadow-subtle">
-                        刪除
-                      </button>
+                      <div class="flex gap-1.5">
+                        <button type="button" onclick="app.showBookingDetail('${b.id}')" class="flex-1 px-2.5 py-1.5 text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg transition active:scale-95 shadow-subtle whitespace-nowrap">
+                          編輯
+                        </button>
+                        <button type="button" onclick="app.deleteBooking('${b.id}')" class="flex-1 px-2.5 py-1.5 text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-rose-400 rounded-lg transition active:scale-95 shadow-subtle whitespace-nowrap">
+                          刪除
+                        </button>
+                      </div>
                     </div>
                   </td>
                 </tr>
               `;
+
+              cardsHtml += `
+                <div onclick="app.showBookingDetail('${b.id}')" class="booking-card ${isNext ? 'is-next bg-amber-100 border-2 border-amber-500 shadow-float' : (isDone ? 'bg-slate-50 border border-slate-200' : 'bg-white border border-slate-200 shadow-card')} rounded-2xl overflow-hidden cursor-pointer">
+                  ${isNext ? `<div class="px-4 py-1.5 bg-amber-500 text-slate-900 text-base font-bold tracking-widest">▶ ${nextLabel}</div>` : ''}
+                  <div class="p-4">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-baseline gap-2 whitespace-nowrap">
+                        <span class="text-4xl font-bold tracking-tight tabular-nums ${isDone ? 'text-slate-400' : 'text-slate-900'}">${startT}</span>
+                        <span class="text-base tabular-nums ${isNext ? 'text-amber-900' : 'text-slate-400'}">~ ${endT}</span>
+                      </div>
+                      <i data-lucide="chevron-right" class="w-6 h-6 flex-shrink-0 ${isNext ? 'text-amber-700' : 'text-slate-300'}"></i>
+                    </div>
+                    <div class="mt-2 pt-2 border-t ${isNext ? 'border-amber-300' : 'border-slate-100'} flex items-center justify-between gap-x-3 flex-wrap">
+                      <span class="text-xl font-bold min-w-0 truncate ${isDone ? 'text-slate-500' : 'text-slate-900'}">${b.customerName}</span>
+                      <a href="tel:${String(b.phone || '').replace(/[^0-9+]/g, '')}" onclick="event.stopPropagation()" class="py-1 text-base font-mono underline ${isNext ? 'text-slate-800 decoration-amber-500' : 'text-slate-600 decoration-slate-300'}">${b.phone || '未留電話'}</a>
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                      <button type="button" onclick="event.stopPropagation(); app.showBookingDetail('${b.id}')" class="py-2.5 text-sm font-bold bg-white text-slate-700 border border-slate-300 rounded-xl active:scale-95 transition">
+                        編輯
+                      </button>
+                      ${isDone
+                        ? `<button type="button" disabled onclick="event.stopPropagation()" class="py-2.5 text-sm font-bold bg-purple-50 text-purple-700 border border-purple-200 rounded-xl">✓ 已完成</button>`
+                        : `<button type="button" onclick="event.stopPropagation(); app.completeBooking('${b.id}')" class="py-2.5 text-sm font-bold bg-purple-600 text-white border border-purple-700 rounded-xl active:scale-95 transition">完成調理</button>`}
+                    </div>
+                  </div>
+                </div>
+              `;
             });
           } else {
-            // Free slot row (包含 21:30 專屬空檔列，且整點列同時提供 +半點 快捷按鈕)
+            freeSlots.push(hourStr);
+            // Free slot row
             rowsHtml += `
               <tr class="hover:bg-slate-50/50 transition duration-150 border-b border-slate-100/70">
-                <td class="py-3 px-3 font-bold ${hourStr === '21:30' ? 'text-amber-700' : 'text-slate-400'} whitespace-nowrap">
-                  <div class="flex items-center gap-1.5">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 ${hourStr === '21:30' ? 'text-amber-600' : 'text-slate-400'}"></i>
-                    <span>${hourStr}</span>
-                  </div>
-                </td>
-                <td class="py-3 px-3 whitespace-nowrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">可預約空檔</span>
-                </td>
-                <td class="py-3 px-3 text-slate-300 whitespace-nowrap">─</td>
-                <td class="py-3 px-3 text-slate-300 whitespace-nowrap font-mono text-[11px]">─</td>
-                <td class="py-3 px-3 text-slate-300 whitespace-nowrap">─</td>
-                <td class="py-3 px-3 text-slate-400 italic text-xs whitespace-nowrap">可隨時排入預約</td>
-                <td class="py-3 px-3 text-slate-300 whitespace-nowrap">─</td>
-                <td class="py-3 px-3 text-right text-slate-300 whitespace-nowrap">─</td>
-                <td class="py-3 px-3 text-right whitespace-nowrap">
-                  <div class="flex items-center justify-end gap-1.5">
-                    <button type="button" onclick="app.quickBookSlot('${hourStr}')" class="px-3 py-1 text-[11px] font-bold bg-white hover:bg-brand-50 text-brand-700 border border-brand-300 hover:border-brand-500 rounded-lg transition active:scale-95 shadow-subtle inline-flex items-center gap-1">
-                      <i data-lucide="plus" class="w-3 h-3 text-brand-600"></i>
-                      <span>新增 ${hourStr}</span>
+                <td class="py-2.5 px-2 font-bold text-base ${hourStr === '21:30' ? 'text-amber-700' : 'text-slate-400'} whitespace-nowrap">${hourStr}</td>
+                <td colspan="3" class="py-2.5 px-2 text-slate-400 italic">可預約空檔</td>
+                <td class="py-2.5 px-2">
+                  <div class="flex justify-end">
+                    <button type="button" onclick="app.quickBookSlot('${hourStr}')" class="px-3 py-1.5 text-xs font-bold bg-white hover:bg-brand-50 text-brand-700 border border-brand-300 hover:border-brand-500 rounded-lg transition active:scale-95 shadow-subtle whitespace-nowrap">
+                      ＋ 新增 ${hourStr}
                     </button>
                   </div>
                 </td>
@@ -2741,19 +2803,23 @@
           }
         });
 
+        tableWrapper.className = 'hidden md:block';
         tableWrapper.innerHTML = `
-          <table class="w-full text-left text-xs text-slate-700 border-collapse min-w-[780px]">
+          <table class="w-full table-fixed text-left text-sm text-slate-700 border-collapse">
+            <colgroup>
+              <col class="w-[130px]">
+              <col class="w-[170px]">
+              <col>
+              <col class="w-[80px]">
+              <col class="w-[130px] xl:w-[250px]">
+            </colgroup>
             <thead>
-              <tr class="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold text-[11px]">
-                <th class="py-3 px-3 w-28">時間 (含半點)</th>
-                <th class="py-3 px-3 w-24">狀態</th>
-                <th class="py-3 px-3 w-24">姓名</th>
-                <th class="py-3 px-3 w-28">電話</th>
-                <th class="py-3 px-3 w-24">次數</th>
-                <th class="py-3 px-3 min-w-[150px]">調理部位</th>
-                <th class="py-3 px-3 min-w-[160px]">主訴症狀</th>
-                <th class="py-3 px-3 w-20 text-right">金額</th>
-                <th class="py-3 px-3 min-w-[190px] text-right">選項</th>
+              <tr class="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold text-xs">
+                <th class="py-3 px-2">時間／狀態</th>
+                <th class="py-3 px-2">顧客</th>
+                <th class="py-3 px-2">調理部位／主訴</th>
+                <th class="py-3 px-2 text-right">金額</th>
+                <th class="py-3 px-2 text-right">選項</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -2762,7 +2828,22 @@
           </table>
         `;
 
+        const cardWrapper = document.createElement('div');
+        cardWrapper.className = 'md:hidden space-y-3';
+        cardWrapper.innerHTML = `
+          ${cardsHtml || '<div class="py-8 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">這一天還沒有預約</div>'}
+          ${freeSlots.length ? `
+            <details class="rounded-2xl border border-slate-200 bg-slate-50/60" ${this._freeSlotsOpen ? 'open' : ''} ontoggle="app._freeSlotsOpen = this.open">
+              <summary class="px-4 py-3 text-sm font-bold text-slate-600 cursor-pointer">可預約空檔（${freeSlots.length}）</summary>
+              <div class="px-3 pb-3 grid grid-cols-3 gap-2">
+                ${freeSlots.map(t => `<button type="button" onclick="app.quickBookSlot('${t}')" class="py-2.5 text-sm font-bold bg-white text-brand-700 border border-brand-300 rounded-xl active:scale-95 transition">＋ ${t}</button>`).join('')}
+              </div>
+            </details>
+          ` : ''}
+        `;
+
         container.appendChild(tableWrapper);
+        container.appendChild(cardWrapper);
         lucide.createIcons();
       }
 
@@ -2954,7 +3035,7 @@
               <span class="font-mono text-slate-500 text-[11px]">${c.phone}</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">到店 ${c.visit_count} 次</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">到店 ${c.visit_count} 次</span>
               <span class="text-[10px] text-slate-400">${c.last_visited_at || ''}</span>
             </div>
           </div>
@@ -4278,6 +4359,7 @@
       // ==========================================
       renderCustomers(filterText = '') {
         const container = document.getElementById('customersListContainer');
+        if (document.activeElement && document.activeElement.classList.contains('crm-note')) return;
         container.innerHTML = '';
 
         let list = this.customers;
@@ -4367,10 +4449,10 @@
               const priceText = this.hidePrice ? '***' : `$${(Number(h.price) || 0).toLocaleString()}`;
 
               return `
-                <div class="p-3 rounded-xl bg-white border border-slate-200/90 shadow-subtle hover:border-amber-300 transition duration-150 space-y-1.5">
+                <div class="p-3 rounded-xl bg-white border border-slate-200/90 shadow-subtle hover:border-slate-300 transition duration-150 space-y-1.5">
                   <div class="flex items-center justify-between flex-wrap gap-1 text-xs">
                     <div class="flex items-center gap-2">
-                      <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]">
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-300 font-bold text-[10px]">
                         第 ${visitNumber} 次到店
                       </span>
                       <span class="font-bold text-slate-800 flex items-center gap-1">
@@ -4389,7 +4471,7 @@
                   </div>
 
                   <div class="flex items-center gap-2 text-xs flex-wrap">
-                    <span class="font-semibold text-brand-800">${h.serviceItem || '調理整復'}</span>
+                    <span class="font-semibold text-slate-800">${h.serviceItem || '調理整復'}</span>
                     ${partsBadge ? `<span class="text-slate-300">|</span> ${partsBadge}` : ''}
                   </div>
 
@@ -4406,9 +4488,9 @@
           card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-card hover:shadow-lg transition duration-200 overflow-hidden';
           card.innerHTML = `
             <!-- 1. 病歷卡抬頭 (SSOT: 電話號碼為病歷編號) -->
-            <div class="px-5 py-4 bg-gradient-to-r from-amber-50/50 via-slate-50/80 to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center font-bold text-base shadow-subtle">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 flex items-center justify-center font-bold text-base shadow-subtle">
                   ${(c.name || '客').slice(0, 1)}
                 </div>
                 <div>
@@ -4416,7 +4498,7 @@
                     <h3 class="text-base font-bold text-slate-900">${c.name}</h3>
                     <span class="px-2 py-0.5 rounded-full text-xs font-bold ${
                       totalVisits >= 5 ? 'bg-purple-100 text-purple-800 border border-purple-200' :
-                      (totalVisits > 1 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200')
+                      (totalVisits > 1 ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200')
                     }">
                       累計來訪 ${totalVisits} 次
                     </span>
@@ -4433,30 +4515,34 @@
               </div>
 
               <!-- 右側快速操作按鈕 -->
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2 [&>button]:whitespace-nowrap">
                 <button type="button" onclick="app.quickBookForCustomer('${c.name}', '${c.phone}')" class="px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1.5">
                   <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                   <span>➕ 新增本次排程/病歷</span>
                 </button>
-                <button type="button" onclick="app.openEditCustomerModal('${String(c.phone || '').replace(/'/g, '')}', '${String(c.name || '').replace(/'/g, '')}')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1" title="編輯顧客姓名、電話、到店次數與健康備忘">
-                  <i data-lucide="user-cog" class="w-3.5 h-3.5 text-amber-700"></i>
+                <button type="button" onclick="app.openEditCustomerModal('${String(c.phone || '').replace(/'/g, '')}', '${String(c.name || '').replace(/'/g, '')}')" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1" title="編輯顧客姓名、電話、到店次數與健康備忘">
+                  <i data-lucide="user-cog" class="w-3.5 h-3.5 text-slate-500"></i>
                   <span>✏️ 編輯客戶資料</span>
                 </button>
-                <button type="button" onclick="app.showCustomerHistory('${c.phone}')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1" title="展開所有歷次就診明細">
-                  <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-amber-700"></i>
+                <button type="button" onclick="app.showCustomerHistory('${c.phone}')" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold shadow-subtle transition active:scale-95 flex items-center gap-1" title="展開所有歷次就診明細">
+                  <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-slate-500"></i>
                   <span>歷程 (${history.length})</span>
                 </button>
               </div>
             </div>
 
             <!-- 2. 長期體質與禁忌備忘 (固定摘要區) -->
-            <div class="px-5 py-3 bg-amber-50/40 border-b border-amber-200/50 flex items-start gap-2.5 text-xs">
+            <div class="px-5 py-3 bg-amber-50/40 border-b border-amber-200/50 flex flex-col sm:flex-row items-start gap-2.5 text-xs">
               <div class="flex items-center gap-1 text-amber-900 font-bold whitespace-nowrap mt-0.5">
                 <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-700"></i>
                 <span>長期體質與健康備忘：</span>
               </div>
-              <div class="text-amber-950 font-medium leading-relaxed flex-1">
-                ${c.health_notes ? c.health_notes : '<span class="text-slate-400 font-normal italic">尚無長期體質備忘，可在新增預約或編輯檔案時隨時補充</span>'}
+              <div class="flex-1 space-y-2 w-full">
+                <textarea class="crm-note w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm text-slate-900 leading-relaxed focus:outline-none focus:border-brand-500" rows="2" data-phone-key="${phoneKey}" oninput="app.onCrmNoteInput(this)" placeholder="直接點這裡就能記錄長期體質、禁忌與健康備忘"></textarea>
+                <div class="crm-note-actions hidden flex flex-wrap items-center justify-between gap-2">
+                  <span role="status" class="text-sm font-bold text-amber-900">⚠️ 內容已修改，記得按「儲存」！</span>
+                  <button type="button" onclick="app.saveCrmNote('${phoneKey}')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-bold shadow-sm ring-4 ring-amber-300">儲存備忘</button>
+                </div>
               </div>
               <div class="text-[11px] text-slate-500 whitespace-nowrap">
                 實收產能：<strong class="text-slate-900 font-bold">${spentDisplay}</strong>
@@ -4484,9 +4570,52 @@
             </div>
           `;
           container.appendChild(card);
+
+          const noteBox = card.querySelector('.crm-note');
+          if (!phoneKey) {
+            // 沒有電話就沒有可儲存的病歷編號
+            noteBox.readOnly = true;
+            noteBox.placeholder = '請先用「編輯客戶資料」補上電話，才能記錄備忘';
+          }
+          const draft = this._crmDrafts && this._crmDrafts[phoneKey];
+          noteBox.value = draft ? draft.value : (c.health_notes || '');
+          if (draft) noteBox.parentElement.querySelector('.crm-note-actions').classList.remove('hidden');
+          noteBox._record = { customer: c, saved: c.health_notes || '', visitCount: totalVisits, lastVisit: latestVisitDate === '--' ? '' : latestVisitDate };
         });
 
         if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
+
+      // 病歷卡上的長期備忘：直接輸入，按儲存才寫入
+      onCrmNoteInput(el) {
+        const key = el.dataset.phoneKey;
+        const r = el._record;
+        if (!this._crmDrafts) this._crmDrafts = {};
+        const dirty = el.value !== r.saved;
+        if (dirty) this._crmDrafts[key] = { value: el.value, record: r };
+        else delete this._crmDrafts[key];
+        el.parentElement.querySelector('.crm-note-actions').classList.toggle('hidden', !dirty);
+      }
+
+      saveCrmNote(key) {
+        const draft = this._crmDrafts && this._crmDrafts[key];
+        if (!draft) return;
+        const c = draft.record.customer;
+        const ov = (this.customerOverrides && this.customerOverrides.byPhone && this.customerOverrides.byPhone[key]) || {};
+        delete this._crmDrafts[key];
+        this.applyCustomerBasicInfoUpdate({
+          origPhone: c.phone,
+          origName: c.name,
+          newName: ov.name || c.name,
+          newPhone: ov.phone || c.phone,
+          gender: ov.gender || c.gender || '',
+          lineDisplayName: ov.lineDisplayName || c.lineDisplayName || '',
+          visitCount: draft.record.visitCount,
+          lastVisit: draft.record.lastVisit,
+          healthNotes: draft.value.trim()
+        });
+        const search = document.getElementById('customerSearchInput');
+        if (search && search.value.trim()) this.renderCustomers(search.value.trim());
       }
 
       // ==========================================
@@ -4521,7 +4650,7 @@
           badgeEl.className = totalVisitCount >= 5
             ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200'
             : (totalVisitCount > 1
-                ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200'
+                ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200'
                 : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200');
         }
 
@@ -4573,7 +4702,7 @@
               const endT = b.end ? b.end.slice(11, 16) : '';
               const timeDisplay = `${startT}${endT ? ` ~ ${endT}` : ''}`;
               const isLatest = idx === 0;
-              const dotColor = isLatest ? 'bg-amber-500 ring-4 ring-amber-100' : 'bg-slate-300';
+              const dotColor = isLatest ? 'bg-slate-600 ring-4 ring-slate-200' : 'bg-slate-300';
               const priceText = this.hidePrice
                 ? '<span class="text-slate-400 font-mono font-bold">***</span>'
                 : `<span class="font-bold text-slate-900">$${(Number(b.price) || 0).toLocaleString()}</span>`;
@@ -4592,12 +4721,12 @@
               return `
                 <div class="relative group">
                   <div class="absolute -left-[17px] top-1.5 w-3 h-3 rounded-full ${dotColor} transition"></div>
-                  <div class="p-3.5 rounded-xl border ${isLatest ? 'bg-amber-50/30 border-amber-200 shadow-subtle' : 'bg-slate-50/70 border-slate-200/80'} space-y-1.5">
+                  <div class="p-3.5 rounded-xl border ${isLatest ? 'bg-white border-slate-300 shadow-subtle' : 'bg-slate-50/70 border-slate-200/80'} space-y-1.5">
                     <div class="flex items-center justify-between flex-wrap gap-1">
                       <div class="flex items-center gap-1.5 font-bold text-slate-800">
                         <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i>
                         <span>${timeDisplay}</span>
-                        ${isLatest ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500 text-white">最新一次</span>' : ''}
+                        ${isLatest ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-600 text-white">最新一次</span>' : ''}
                       </div>
                       <div class="flex items-center gap-1.5">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusColor}">${b.status}</span>
@@ -4605,7 +4734,7 @@
                       </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap text-slate-700">
-                      <span class="font-semibold text-brand-700">${b.serviceItem || '調理整復'}</span>
+                      <span class="font-semibold text-slate-800">${b.serviceItem || '調理整復'}</span>
                       ${partsBadge ? `<span class="text-slate-300">|</span> ${partsBadge}` : ''}
                     </div>
                     <div class="p-2.5 rounded-lg bg-white border border-slate-200/70 text-[11px] text-slate-700 leading-relaxed font-normal">
@@ -4712,7 +4841,7 @@
         if (!this.activeDetailId) return;
         const b = this.bookings.find(x => String(x.id) === String(this.activeDetailId));
         if (!b) return;
-        this.closeModal('detailModal');
+        if (this.closeModal('detailModal') === false) return;
         this.openEditCustomerModal(b.phone || '', b.customerName || '', b.id);
       }
 
@@ -5027,6 +5156,33 @@
       setReportPeriod(period) {
         this.reportPeriod = period;
         this.renderReports();
+        // 日期欄只在使用者切換週期時帶入；不可放進 renderReports，背景同步重畫會蓋掉選到一半的日期
+        const { startDate, endDate } = this.getReportPeriodRange();
+        const startEl = document.getElementById('reportStartDate');
+        const endEl = document.getElementById('reportEndDate');
+        if (startEl && endEl) {
+          startEl.value = period === 'all' ? '' : this.toDateInputValue(startDate);
+          endEl.value = period === 'all' ? '' : this.toDateInputValue(endDate);
+        }
+      }
+
+      toDateInputValue(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      applyReportCustomRange() {
+        let start = (document.getElementById('reportStartDate') || {}).value || '';
+        let end = (document.getElementById('reportEndDate') || {}).value || '';
+        if (!start && !end) {
+          this.showToast('請先選擇開始或結束日期', 'warning');
+          return;
+        }
+        // 只選一邊時視為查單日
+        start = start || end;
+        end = end || start;
+        if (start > end) [start, end] = [end, start];
+        this.reportCustomRange = { start, end };
+        this.setReportPeriod('custom');
       }
 
       getReportPeriodRange() {
@@ -5059,6 +5215,21 @@
           endDate = lastDay;
           const mStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}`;
           rangeText = `🗓️ 統計週期：${mStr}/01 ~ ${mStr}/${String(lastDay.getDate()).padStart(2, '0')} (${now.getFullYear()}年${now.getMonth() + 1}月份)`;
+        } else if (period === 'lastmonth') {
+          labelPrefix = '上月';
+          startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+          endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+          const mStr = `${startDate.getFullYear()}/${String(startDate.getMonth() + 1).padStart(2, '0')}`;
+          rangeText = `⏪ 統計週期：${mStr}/01 ~ ${mStr}/${String(endDate.getDate()).padStart(2, '0')} (${startDate.getFullYear()}年${startDate.getMonth() + 1}月份)`;
+        } else if (period === 'custom' && this.reportCustomRange) {
+          labelPrefix = '區間';
+          const { start, end } = this.reportCustomRange;
+          // 用本地時間組日期；new Date('YYYY-MM-DD') 會被當成 UTC，台灣時區會漏掉當天早上
+          const [sy, sm, sd] = start.split('-').map(Number);
+          const [ey, em, ed] = end.split('-').map(Number);
+          startDate = new Date(sy, sm - 1, sd, 0, 0, 0, 0);
+          endDate = new Date(ey, em - 1, ed, 23, 59, 59, 999);
+          rangeText = `🔍 統計週期：${start.replace(/-/g, '/')} ~ ${end.replace(/-/g, '/')}`;
         } else if (period === 'today') {
           labelPrefix = '今日';
           const startDay = new Date(now);
@@ -5087,7 +5258,7 @@
         const rangeEl = document.getElementById('reportPeriodRangeText');
         if (rangeEl) rangeEl.textContent = rangeText;
 
-        ['week', 'month', 'today', 'all'].forEach(p => {
+        ['week', 'month', 'lastmonth', 'today', 'all'].forEach(p => {
           const btn = document.getElementById('btnReport' + p.charAt(0).toUpperCase() + p.slice(1));
           if (btn) {
             if (p === period) {
@@ -5097,6 +5268,11 @@
             }
           }
         });
+        const customBtn = document.getElementById('btnReportCustom');
+        if (customBtn) {
+          customBtn.className = 'px-3.5 py-1.5 rounded-lg font-bold border transition active:scale-95 ' +
+            (period === 'custom' ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100');
+        }
 
         // 2. 篩選當期有效預約 (排除已取消)
         const periodBookings = this.bookings.filter(b => {
@@ -5175,7 +5351,7 @@
               </div>
               <div>
                 <div class="text-lg font-bold text-slate-900">${cnt} <span class="text-xs font-normal text-slate-500">人次</span></div>
-                <div class="text-xs text-brand-700 font-semibold mt-0.5">
+                <div class="text-xs text-slate-700 font-semibold mt-0.5">
                   ${this.hidePrice ? '***' : (opt.price === 0 ? '免費推廣' : `$${rev.toLocaleString()}`)}
                 </div>
               </div>
@@ -5215,7 +5391,7 @@
                     </button>
                   </td>
                   <td class="px-2 text-slate-500 font-mono text-xs whitespace-nowrap">${b.phone}</td>
-                  <td class="px-2 text-brand-700 font-medium whitespace-nowrap">${b.serviceItem}</td>
+                  <td class="px-2 text-slate-700 font-medium whitespace-nowrap">${b.serviceItem}</td>
                   <td class="px-2 text-slate-600 text-xs max-w-[180px] truncate" title="${b.symptoms || b.notes || '無特殊主訴'}">
                     ${b.symptoms || b.notes || '<span class="text-slate-300">─</span>'}
                   </td>
@@ -5227,7 +5403,7 @@
                   <td class="px-2 text-right whitespace-nowrap">
                     <div class="flex items-center justify-end gap-1">
                       <button type="button" onclick="app.showBookingDetail('${b.id}')" class="px-2 py-1 text-[11px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg transition active:scale-95">編輯</button>
-                      <button type="button" onclick="app.deleteBooking('${b.id}')" class="px-2 py-1 text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg transition active:scale-95">刪除</button>
+                      <button type="button" onclick="app.deleteBooking('${b.id}')" class="px-2 py-1 text-[11px] font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-rose-400 rounded-lg transition active:scale-95">刪除</button>
                     </div>
                   </td>
                 </tr>
@@ -5319,7 +5495,7 @@
         // 1. 渲染調理方案按鈕 (金額自動帶入)
         this.renderDetailServiceButtons(b.serviceItem, b.price);
 
-        // 2. 渲染 14 個調理部位按鈕與自動總結
+        // 2. 渲染調理部位按鈕與自動總結
         if (!Array.isArray(b.bodyParts)) {
           b.bodyParts = [];
         }
@@ -5361,16 +5537,17 @@
         b.symptoms = displayNotes;
         const notesEl = document.getElementById('detailNotesDisplay');
         if (notesEl) {
-          if (displayNotes) {
-            notesEl.innerHTML = displayNotes;
-          } else if (matchedCust && matchedCust.health_notes) {
-            notesEl.innerHTML = `<span class="text-amber-800 font-medium">💡 CRM 長期健康備忘：${matchedCust.health_notes}</span><br><span class="text-slate-400 italic text-[11px]">（當次調理備忘空白，可點擊右上角新增本次紀錄）</span>`;
-          } else {
-            notesEl.innerHTML = '<span class="text-slate-400 italic">（留空白，待師傅現場調理時/調理完成後填寫紀錄）</span>';
-          }
+          const showCrmHint = !displayNotes && matchedCust && matchedCust.health_notes;
+          notesEl.innerHTML = showCrmHint ? `<span class="text-amber-800 font-medium">💡 CRM 長期健康備忘：${matchedCust.health_notes}</span>` : '';
+          notesEl.classList.toggle('hidden', !showCrmHint);
         }
-        const notesInput = document.getElementById('detailNotesInput');
-        if (notesInput) notesInput.value = displayNotes;
+        // 同一筆預約尚有未儲存的草稿時（例如剛存完客戶資料重新整理彈窗），不覆蓋輸入框
+        if (this._detailNotesDirtyId !== b.id) {
+          this._detailNotesOriginal = displayNotes;
+          const notesInput = document.getElementById('detailNotesInput');
+          if (notesInput) notesInput.value = displayNotes;
+          this.setDetailNotesDirty(false);
+        }
 
         // 5. 渲染過往到店病歷預覽 (Past Visit History Preview)
         const histContainer = document.getElementById('detailPastHistoryList');
@@ -5405,13 +5582,13 @@
                 ? ` [部位: ${h.bodyParts.join('、')}]`
                 : '';
               return `
-                <div class="p-2.5 rounded-xl bg-amber-50/50 border border-amber-200/80 text-xs space-y-1">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
                   <div class="flex items-center justify-between font-bold text-slate-800">
-                    <span class="flex items-center gap-1 text-[11px] text-amber-900">
-                      <i data-lucide="calendar" class="w-3 h-3 text-amber-700"></i>
+                    <span class="flex items-center gap-1 text-[11px] text-slate-700">
+                      <i data-lucide="calendar" class="w-3 h-3 text-slate-500"></i>
                       <span>${dateStr}</span>
                     </span>
-                    <span class="text-[11px] text-brand-700">${h.serviceItem || '調理整復'}${partsStr} (${priceStr})</span>
+                    <span class="text-[11px] text-slate-700">${h.serviceItem || '調理整復'}${partsStr} (${priceStr})</span>
                   </div>
                   <p class="text-[11px] text-slate-600 truncate leading-relaxed">
                     <span class="font-semibold text-slate-700">主訴/備忘:</span> ${noteStr}
@@ -6154,7 +6331,7 @@
       }
 
       // ==========================================
-      // 調理部位 (14 部位) 多選與自動總結
+      // 調理部位多選與自動總結
       // ==========================================
       renderDetailBodyPartButtons(selectedParts = []) {
         const grid = document.getElementById('detailBodyPartsGrid');
@@ -6166,8 +6343,8 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = isSelected
-            ? 'px-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-subtle border border-emerald-700 transition active:scale-95 text-center flex items-center justify-center ring-2 ring-emerald-400 ring-offset-1 scale-[1.02]'
-            : 'px-2 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 transition active:scale-95 text-center flex items-center justify-center shadow-subtle';
+            ? 'px-2 py-2.5 rounded-lg text-sm font-bold bg-emerald-600 text-white shadow-subtle border border-emerald-700 transition active:scale-95 text-center flex items-center justify-center ring-2 ring-emerald-400 ring-offset-1 scale-[1.02]'
+            : 'px-2 py-2.5 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 transition active:scale-95 text-center flex items-center justify-center shadow-subtle';
           btn.textContent = part;
           btn.onclick = () => this.toggleDetailBodyPart(part);
           grid.appendChild(btn);
@@ -6416,6 +6593,14 @@
         }
       }
 
+      completeBooking(bookingId) {
+        const b = this.bookings.find(x => String(x.id) === String(bookingId));
+        if (!b) return;
+        if (!confirm(`確定將【${b.customerName}】${(b.start || '').slice(11, 16)} 標記為「完成調理」嗎？`)) return;
+        this.activeDetailId = b.id;
+        this.updateBookingStatus('已完成');
+      }
+
       updateBookingStatus(newStatus) {
         if (!this.activeDetailId) return;
         const b = this.bookings.find(x => String(x.id) === String(this.activeDetailId));
@@ -6456,7 +6641,8 @@
           this.renderTimeline();
           this.renderCustomers();
           this.renderReports();
-          this.closeModal('detailModal');
+          // 預約被取消後草稿已無處可存，直接關閉
+          this.closeModal('detailModal', newStatus === '已取消');
           this.showToast(`已將【${b.customerName}】預約狀態更新為「${newStatus}」`, 'info');
         }
       }
@@ -6525,7 +6711,11 @@
         lucide.createIcons();
       }
 
-      closeModal(id) {
+      closeModal(id, force = false) {
+        if (id === 'detailModal' && this._detailNotesDirtyId) {
+          if (!force && !confirm('⚠️ 病歷紀錄還沒儲存！\n\n按「取消」回去按儲存；按「確定」放棄修改並離開。')) return false;
+          this.setDetailNotesDirty(false);
+        }
         document.getElementById(id).classList.add('hidden');
         if (id === 'bookingModal') {
           // 清空欄位
@@ -6581,6 +6771,11 @@
     // Launch App
     window.app = new JiangxiaBookingApp();
     const app = window.app;
+
+    // 重新整理或關分頁前，提醒尚未儲存的病歷
+    window.addEventListener('beforeunload', (e) => {
+      if (app._detailNotesDirtyId || Object.keys(app._crmDrafts || {}).length) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // 點擊選單外部自動收起下拉選單
     document.addEventListener('click', (e) => {
