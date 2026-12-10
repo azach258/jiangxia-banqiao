@@ -1660,8 +1660,16 @@
 
         const partsMatches = [...raw.matchAll(/調理部位[:：]\s*([^\n\r]+)/g)];
         let bodyParts = [];
+        let bodyPartsCleared = false;
         if (partsMatches.length > 0) {
           bodyParts = partsMatches[partsMatches.length - 1][1].split(/[、,，\s]+/).map(s => s.trim()).filter(Boolean);
+          // 「調理部位：無」＝師傅已清除（痊癒），之後的預約不再延續
+          if (bodyParts.length > 0 && bodyParts.every(p => p === '無')) {
+            bodyParts = [];
+            bodyPartsCleared = true;
+          } else {
+            bodyParts = bodyParts.filter(p => p !== '無');
+          }
         }
 
         const statusMatches = [...raw.matchAll(/(?:預約狀態|狀態)[:：]\s*([^\n\r]+)/g)];
@@ -1674,6 +1682,7 @@
           serviceItem,
           price: (price !== null && !isNaN(price)) ? price : null,
           bodyParts,
+          bodyPartsCleared,
           status,
           paymentMethod,
           durationMin
@@ -2072,7 +2081,77 @@
         this.showToast('🔒 系統已鎖定，本機金鑰已清除', 'info');
       }
 
+      // ==========================================
+      // 調理部位延續（2026-12-09）：新預約沒有部位時，延續同一位顧客上一次的部位；
+      // 師傅按清除會寫「調理部位：無」，之後的預約就不再延續。
+      // ==========================================
+      bodyPartsForCloud(b, includeInherited) {
+        if (!b) return [];
+        const parts = Array.isArray(b.bodyParts) ? b.bodyParts.filter(p => p && p !== '無') : [];
+        if (parts.length > 0 && (includeInherited || !b._bodyPartsInherited)) return parts;
+        if (parts.length === 0 && b.bodyPartsCleared) return ['無'];
+        return [];
+      }
+
+      mergeCloudBodyParts(local, meta) {
+        const m = meta || {};
+        const cloudParts = Array.isArray(m.bodyParts) ? m.bodyParts : [];
+        if (local && local._bodyPartsEditedAtMs && (Date.now() - Number(local._bodyPartsEditedAtMs) < 120000)) {
+          return { bodyParts: Array.isArray(local.bodyParts) ? local.bodyParts : [], bodyPartsCleared: !!local.bodyPartsCleared };
+        }
+        if (m.bodyPartsCleared) return { bodyParts: [], bodyPartsCleared: true };
+        const localOwn = (local && !local._bodyPartsInherited && Array.isArray(local.bodyParts)) ? local.bodyParts.filter(p => p && p !== '無') : [];
+        if (localOwn.length > 0) return { bodyParts: localOwn, bodyPartsCleared: false };
+        if (cloudParts.length > 0) return { bodyParts: cloudParts, bodyPartsCleared: false };
+        return { bodyParts: [], bodyPartsCleared: !!(local && local.bodyPartsCleared) };
+      }
+
+      applyBodyPartsCarryOver() {
+        const list = this.bookings || [];
+        list.forEach(b => {
+          if (b && b._bodyPartsInherited) {
+            b.bodyParts = [];
+            delete b._bodyPartsInherited;
+            delete b._bodyPartsInheritedFrom;
+          }
+        });
+        const groups = new Map();
+        list.forEach(b => {
+          if (!b || !b.start || b.status === '已取消') return;
+          try { if (this.isNonCustomerEvent(b)) return; } catch (e) {}
+          const digits = String(b.phone || '').replace(/[^0-9]/g, '');
+          const key = digits.length >= 8 ? 'p:' + digits : (b.lineUserId ? 'u:' + b.lineUserId : '');
+          if (!key) return;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(b);
+        });
+        groups.forEach(arr => {
+          arr.sort((x, y) => String(x.start).localeCompare(String(y.start)));
+          let carry = null;
+          let carryFrom = '';
+          arr.forEach(b => {
+            const own = Array.isArray(b.bodyParts) ? b.bodyParts.filter(p => p && p !== '無') : [];
+            if (own.length > 0) {
+              if (own.length !== (b.bodyParts || []).length) b.bodyParts = own;
+              carry = own.slice();
+              carryFrom = String(b.start).slice(0, 10);
+              return;
+            }
+            if (b.bodyPartsCleared) {
+              carry = null;
+              return;
+            }
+            if (carry) {
+              b.bodyParts = carry.slice();
+              b._bodyPartsInherited = true;
+              b._bodyPartsInheritedFrom = carryFrom;
+            }
+          });
+        });
+      }
+
       saveState() {
+        try { this.applyBodyPartsCarryOver(); } catch (e) { console.warn('調理部位延續計算略過:', e); }
         this.consolidateCustomersByPhone();
         localStorage.setItem('jiangxia_bookings_v2', JSON.stringify(this.bookings));
         localStorage.setItem('jiangxia_customers_v2', JSON.stringify(this.customers));
@@ -2107,6 +2186,7 @@
         }
 
         this.updateDateDisplay();
+        try { this.applyBodyPartsCarryOver(); } catch (e) { console.warn('調理部位延續計算略過:', e); }
         this.renderTimeline();
         this.renderCustomers();
         this.renderReports();
@@ -3634,7 +3714,8 @@
               customerName: name,
               phone: phone,
               serviceItem: serviceItem,
-              bodyParts: (old && Array.isArray(old.bodyParts) && old.bodyParts.length > 0) ? old.bodyParts : (meta.bodyParts || []),
+              bodyParts: this.mergeCloudBodyParts(old, meta).bodyParts,
+              bodyPartsCleared: this.mergeCloudBodyParts(old, meta).bodyPartsCleared,
               durationMin: durMin,
               price: price,
               paymentMethod: meta.paymentMethod || (old && old.paymentMethod) || '現金',
@@ -3648,6 +3729,8 @@
               start: start,
               end: end
             });
+            delete nb._bodyPartsInherited;
+            delete nb._bodyPartsInheritedFrom;
             delete nb._customCustomerEdited;
             delete nb._customerUpdatedAtMs;
             delete nb._timeUpdatedAtMs;
@@ -3963,6 +4046,7 @@
                   phone: standardPhone,
                   serviceItem: meta.serviceItem || evt.serviceItem || '傳統整復調理',
                   bodyParts: meta.bodyParts || [],
+                  bodyPartsCleared: !!meta.bodyPartsCleared,
                   durationMin: meta.durationMin || 30,
                   price: price,
                   paymentMethod: meta.paymentMethod || evt.paymentMethod || '現金',
@@ -4016,8 +4100,12 @@
                 if (!exists._customStatusEdited && meta.status) {
                   exists.status = meta.status;
                 }
-                if (meta.bodyParts && meta.bodyParts.length > 0 && (!Array.isArray(exists.bodyParts) || exists.bodyParts.length === 0)) {
-                  exists.bodyParts = meta.bodyParts;
+                {
+                  const bp = this.mergeCloudBodyParts(exists, meta);
+                  exists.bodyParts = bp.bodyParts;
+                  exists.bodyPartsCleared = bp.bodyPartsCleared;
+                  delete exists._bodyPartsInherited;
+                  delete exists._bodyPartsInheritedFrom;
                 }
                 if (meta.paymentMethod) {
                   exists.paymentMethod = meta.paymentMethod;
@@ -4176,7 +4264,7 @@
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
                 action: 'batchSync',
-                bookings: activeBookings,
+                bookings: activeBookings.map(x => Object.assign({}, x, { bodyParts: this.bodyPartsForCloud(x, false) })),
                 deletedEventIds: this.deletedEventIds || [],
                 forceOverwriteEdited: forceOverwriteEdited,
                 secret: this.gasSecret
@@ -4257,6 +4345,11 @@
         this._activeMutationCount = (this._activeMutationCount || 0) + 1;
         try {
           const targetEventId = b.cloudSyncedId || b.id || '';
+          const upsertBodyParts = this.bodyPartsForCloud(b, true);
+          if (b._bodyPartsInherited) {
+            delete b._bodyPartsInherited;
+            delete b._bodyPartsInheritedFrom;
+          }
           const resp = await fetch(this.linodeSyncUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4271,7 +4364,7 @@
               price: b.price,
               paymentMethod: b.paymentMethod || '現金',
               status: b.status || '已確認',
-              bodyParts: b.bodyParts || [],
+              bodyParts: upsertBodyParts,
               notes: b.notes || b.symptoms || '',
               lineUserId: b.lineUserId || '',
               lineDisplayName: b.lineDisplayName || '',
@@ -6365,6 +6458,10 @@
         } else {
           b.bodyParts.push(part);
         }
+        delete b._bodyPartsInherited;
+        delete b._bodyPartsInheritedFrom;
+        b.bodyPartsCleared = b.bodyParts.length === 0;
+        b._bodyPartsEditedAtMs = Date.now();
 
         this.saveState();
         this.renderDetailBodyPartButtons(b.bodyParts);
@@ -6376,6 +6473,10 @@
         const b = this.bookings.find(x => x.id === this.activeDetailId);
         if (!b) return;
         b.bodyParts = [];
+        b.bodyPartsCleared = true;
+        b._bodyPartsEditedAtMs = Date.now();
+        delete b._bodyPartsInherited;
+        delete b._bodyPartsInheritedFrom;
         this.saveState();
         this.renderDetailBodyPartButtons([]);
         this.syncServiceChangeToCloud(b);
@@ -6384,11 +6485,13 @@
       updateDetailBodyPartsSummary(selectedParts) {
         const summaryEl = document.getElementById('detailBodyPartsSummaryText');
         if (!summaryEl) return;
+        const ab = this.activeDetailId ? (this.bookings || []).find(x => x.id === this.activeDetailId) : null;
         if (!selectedParts || selectedParts.length === 0) {
-          summaryEl.textContent = '尚未選擇部位';
+          summaryEl.textContent = (ab && ab.bodyPartsCleared) ? '已清除（不再延續到下次）' : '尚未選擇部位';
           summaryEl.className = 'text-slate-400 font-normal italic';
         } else {
-          summaryEl.textContent = `${selectedParts.join('、')} (共 ${selectedParts.length} 處)`;
+          const fromTxt = (ab && ab._bodyPartsInherited) ? `　↪ 延續上次${ab._bodyPartsInheritedFrom ? '（' + ab._bodyPartsInheritedFrom.slice(5).replace('-', '/') + '）' : ''}` : '';
+          summaryEl.textContent = `${selectedParts.join('、')} (共 ${selectedParts.length} 處)${fromTxt}`;
           summaryEl.className = 'text-emerald-950 font-bold';
         }
       }
@@ -6576,7 +6679,7 @@
               eventId: targetEventId,
               serviceItem: b.serviceItem,
               price: b.price,
-              bodyParts: b.bodyParts || [],
+              bodyParts: this.bodyPartsForCloud(b, true),
               phone: b.phone || '',
               customerName: b.customerName || '',
               secret: this.gasSecret
