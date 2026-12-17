@@ -2840,6 +2840,18 @@
                 </tr>
               `;
 
+              // 手機卡片：直接列出調理部位，師傅不用點進詳情
+              const cardParts = (Array.isArray(b.bodyParts) ? b.bodyParts : []).filter(p => p && p !== '無');
+              const cardPartsFrom = (cardParts.length && b._bodyPartsInherited)
+                ? `延續上次${b._bodyPartsInheritedFrom ? ' ' + b._bodyPartsInheritedFrom.slice(5).replace('-', '/') : ''}` : '';
+              const cardPartsHtml = `
+                    <div class="card-body-parts mt-3 p-3 rounded-xl bg-white border ${isNext ? 'border-amber-300' : 'border-slate-200'}">
+                      <div class="text-xs font-bold text-slate-500">調理部位${cardPartsFrom ? `（${cardPartsFrom}）` : ''}</div>
+                      ${cardParts.length
+                        ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${cardParts.map(p => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-base font-bold">${String(p).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))}</span>`).join('')}</div>`
+                        : `<div class="mt-1 text-base text-slate-400">${b.bodyPartsCleared ? '已清除' : '尚未選擇部位'}</div>`}
+                    </div>`;
+
               cardsHtml += `
                 <div onclick="app.showBookingDetail('${b.id}')" class="booking-card ${isNext ? 'is-next bg-amber-100 border-2 border-amber-500 shadow-float' : (isDone ? 'bg-slate-50 border border-slate-200' : 'bg-white border border-slate-200 shadow-card')} rounded-2xl overflow-hidden cursor-pointer">
                   ${isNext ? `<div class="px-4 py-1.5 bg-amber-500 text-slate-900 text-base font-bold tracking-widest">▶ ${nextLabel}</div>` : ''}
@@ -2855,6 +2867,7 @@
                       <span class="text-xl font-bold min-w-0 truncate ${isDone ? 'text-slate-500' : 'text-slate-900'}">${b.customerName}</span>
                       <a href="tel:${String(b.phone || '').replace(/[^0-9+]/g, '')}" onclick="event.stopPropagation()" class="py-1 text-base font-mono underline ${isNext ? 'text-slate-800 decoration-amber-500' : 'text-slate-600 decoration-slate-300'}">${b.phone || '未留電話'}</a>
                     </div>
+                    ${cardPartsHtml}
                     ${lastNote ? `<div class="last-visit-note mt-3 p-3 rounded-xl bg-white border ${isNext ? 'border-amber-300' : 'border-slate-200'}"><div class="text-xs font-bold text-slate-500">歷史病歷 ${lastNote.day}</div><div class="mt-1 text-base leading-relaxed text-slate-900 whitespace-pre-wrap break-words">${lastNoteText}</div></div>` : ''}
                     <div class="mt-3 grid grid-cols-2 gap-2">
                       <button type="button" onclick="event.stopPropagation(); app.showBookingDetail('${b.id}')" class="py-2.5 text-sm font-bold bg-white text-slate-700 border border-slate-300 rounded-xl active:scale-95 transition">
