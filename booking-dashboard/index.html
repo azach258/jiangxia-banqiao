@@ -2817,7 +2817,7 @@
                     <div class="text-slate-700 font-semibold">${b.serviceItem}</div>
                     ${partsChips ? `<div class="mt-1 flex flex-wrap gap-1">${partsChips}</div>` : ''}
                     ${noteText ? `<div class="mt-1 text-slate-600 line-clamp-2" title="${String(noteText).replace(/"/g, '&quot;')}">${noteText}</div>` : ''}
-                    ${lastNote ? `<div class="last-visit-note mt-1.5 p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[11px] font-bold text-slate-500">歷史病歷 ${lastNote.day}</div><div class="text-slate-700 whitespace-pre-wrap break-words">${lastNoteText}</div></div>` : ''}
+                    ${lastNote ? `<div class="last-visit-note mt-1 text-slate-600 whitespace-pre-wrap break-words"><span class="text-slate-400">歷史病歷 ${lastNote.day}</span>　${lastNoteText}</div>` : ''}
                   </td>
                   <td class="py-3 px-2 text-right whitespace-nowrap">
                     ${priceDisplay}
