@@ -73,7 +73,7 @@
         },
         // 第三方工具：ID 為空就不載入任何腳本（ID 由 Raymond 提供後才填）
         clarityId: 'zdjbmlbjca',   // Microsoft Clarity「江夏板橋館 落地頁」（2026-11-14 建立）
-        metaPixelId: '807209556150747'   // Meta 像素「Lai Guan-Ru new 的像素」（商家組合：小白行銷人；2026-11-14 啟用）
+        metaPixelId: '807209556150747', metaPixelId2: '1961558765011341'   // Meta 像素「Lai Guan-Ru new 的像素」（商家組合：小白行銷人；2026-11-14 啟用）
       };
 
       // UTM：進站時存入 sessionStorage，隨每個事件送出
@@ -177,11 +177,11 @@
           if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
           t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }
         (window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', JX_CONFIG.metaPixelId); fbq('track', 'PageView');
+        fbq('init', JX_CONFIG.metaPixelId); if (JX_CONFIG.metaPixelId2) fbq('init', JX_CONFIG.metaPixelId2); fbq('track', 'PageView');
       }
     </script>
 
-    <!-- Tailwind CSS (CDN) & Google Fonts -->
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=807209556150747&ev=PageView&noscript=1"/><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1961558765011341&ev=PageView&noscript=1"/></noscript><!-- Tailwind CSS (CDN) & Google Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
