@@ -57,8 +57,14 @@
 
       // ===== 追蹤與營業時間設定（規則：01_Docs_策略企劃/13_追蹤與落地頁規則.md）=====
       const JX_CONFIG = {
-        // 營業時間唯一定義處。115/11/1~12/31 期間限定；2027 年起需重新確認。openDays: 0=日 … 6=六
+        // 營業時間唯一定義處。週五店休與國定假日店休見下方 fridayClosed、holidays；2027 年 3 月起未定，定案後要改這裡。openDays: 0=日 … 6=六
         hours: { open: '14:00', close: '22:00', lastBooking: '21:00', openDays: [1, 2, 3, 4] },
+        // 店休日唯一定義處（要跟 LINE 機器人 line_server.js 的 FRIDAY_CLOSED_*、HOLIDAY_CLOSURES 一致）
+        fridayClosed: { from: '2026-11-01', until: '2027-02-28' },
+        holidays: {
+          '2027-01-01': '元旦', '2027-02-04': '春節連假', '2027-02-05': '春節連假', '2027-02-06': '春節連假',
+          '2027-02-07': '春節連假', '2027-02-08': '春節連假', '2027-02-09': '春節連假', '2027-02-10': '春節連假'
+        },
         // Google Ads 轉換（官網_預約完成 / 官網_LINE點擊 / 官網_電話點擊）
         conv: {
           booking_complete: { send_to: 'AW-18290344841/i-G1CP6e_LYdEImHwpFE', value: 600 },
@@ -116,17 +122,37 @@
         }
       }
 
+      // 店休原因：dStr = 'YYYY-MM-DD'；回傳 null 表示有營業
+      function jxClosedReason(dStr) {
+        const d = new Date(dStr + 'T00:00:00').getDay(), F = JX_CONFIG.fridayClosed;
+        if (JX_CONFIG.holidays[dStr]) return { type: 'holiday', text: JX_CONFIG.holidays[dStr] + '店休' };
+        if (d === 5 && dStr >= F.from && dStr <= F.until) return { type: 'friday', text: '每週五店休｜賴師傅回總部支援' };
+        if (d === 0 || d === 6) return { type: 'weekend', text: '週末公休' };
+        return null;
+      }
+      function jxDateStr(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
       // 動態營業狀態（以台北時間判斷；文字由 JX_CONFIG.hours 產生）
-      function jxOpenStatus() {
-        const t = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+      function jxOpenStatus(now) {
+        const t = new Date((now || new Date()).toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
         const d = t.getDay(), mins = t.getHours() * 60 + t.getMinutes();
         const hm = function (s) { const a = s.split(':'); return +a[0] * 60 + +a[1]; };
-        const H = JX_CONFIG.hours, isOpenDay = H.openDays.indexOf(d) >= 0;
+        const H = JX_CONFIG.hours, reason = jxClosedReason(jxDateStr(t));
+        const isOpenDay = !reason && H.openDays.indexOf(d) >= 0;
         if (isOpenDay && mins >= hm(H.open) && mins < hm(H.close)) return { open: true, text: '營業中｜今日營業至 ' + H.close };
         if (isOpenDay && mins < hm(H.open)) return { open: false, text: '今日 ' + H.open + ' 開始營業｜預約優先制' };
-        if (d === 5) return { open: false, text: '週五師傅回總部支援｜下次營業：週一 ' + H.open };
-        if (d === 6 || d === 0) return { open: false, text: '週末公休｜下次營業：週一 ' + H.open };
-        return { open: false, text: '今日營業已結束｜' + (d === 4 ? '下次營業：週一 ' + H.open : '明天 ' + H.open + ' 營業') };
+        // 找下一個營業日（跳過週五、週末、國定假日店休）
+        const n = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        let gap = 0;
+        do { n.setDate(n.getDate() + 1); gap++; } while (gap < 30 && (jxClosedReason(jxDateStr(n)) || H.openDays.indexOf(n.getDay()) < 0));
+        const nextText = gap === 1 ? '明天 ' + H.open + ' 營業'
+          : '下次營業：' + (gap > 6 ? (n.getMonth() + 1) + '/' + n.getDate() + '（' + '日一二三四五六'[n.getDay()] + '）' : '週' + '日一二三四五六'[n.getDay()]) + ' ' + H.open;
+        if (reason && reason.type === 'holiday') return { open: false, text: reason.text + '｜' + nextText };
+        if (d === 5) return { open: false, text: '週五師傅回總部支援｜' + nextText };
+        if (d === 6 || d === 0) return { open: false, text: '週末公休｜' + nextText };
+        return { open: false, text: '今日營業已結束｜' + nextText };
       }
       function jxRenderStatus() {
         const s = jxOpenStatus();
@@ -965,9 +991,7 @@
           const m = String(d.getMonth() + 1).padStart(2, '0');
           const day = String(d.getDate()).padStart(2, '0');
           const dStr = `${y}-${m}-${day}`;
-          const isWeekend = (d.getDay() === 0 || d.getDay() === 6);
-          const isFriSupport = (dStr >= '2026-11-01' && dStr <= '2026-12-31' && d.getDay() === 5);
-          const isClosedDay = isWeekend || isFriSupport;
+          const isClosedDay = !!jxClosedReason(dStr);
           const label = i === 0 ? '今天' : (i === 1 ? '明天' : `週${weekDays[d.getDay()]}${isClosedDay ? '(休)' : ''}`);
 
           const isSelected = dStr === this.selectedDateStr;
@@ -1012,31 +1036,16 @@
         if (!grid) return;
         grid.innerHTML = '';
 
-        // 判斷週末公休與 115/11/1~12/31 週五師傅回總部支援
-        const dateObj = new Date(this.selectedDateStr + 'T00:00:00');
-        const isWeekend = (dateObj.getDay() === 0 || dateObj.getDay() === 6);
-        const isFriSupport = (this.selectedDateStr >= '2026-11-01' && this.selectedDateStr <= '2026-12-31' && dateObj.getDay() === 5);
-        if (isFriSupport) {
+        // 店休日（週五、週末、國定假日）一律看 jxClosedReason，不在這裡另外寫日期
+        const closed = jxClosedReason(this.selectedDateStr);
+        if (closed) {
           grid.innerHTML = `
             <div class="col-span-3 sm:col-span-4 py-8 px-3 text-center text-xs text-amber-800 bg-amber-50/90 rounded-2xl border border-amber-200 space-y-1">
               <div class="font-bold flex items-center justify-center gap-1.5 text-amber-900">
-                <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
-                <span>江夏板橋館週五店休｜賴師傅回總部支援</span>
-              </div>
-              <p class="text-[11px] text-amber-700">115/11/1 ~ 115/12/31 每週五賴師傅回總部支援，期間營業時間為週一至週四 14:00 ~ 22:00（最後預約 21:00），請點選週一至週四預約！</p>
-            </div>
-          `;
-          if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
-          return;
-        }
-        if (isWeekend) {
-          grid.innerHTML = `
-            <div class="col-span-3 sm:col-span-4 py-8 text-center text-xs text-amber-800 bg-amber-50/90 rounded-2xl border border-amber-200 space-y-1">
-              <div class="font-bold flex items-center justify-center gap-1.5 text-amber-900">
                 <i data-lucide="coffee" class="w-4 h-4 text-amber-600"></i>
-                <span>江夏板橋館週末公休保養日</span>
+                <span>${closed.text}</span>
               </div>
-              <p class="text-[11px] text-amber-700">11～12月營業時間為週一至週四 14:00 ~ 22:00（最後預約 21:00，每週五師傅回總部支援），請點選週一至週四預約！</p>
+              <p class="text-[11px] text-amber-700">營業時間為週一至週四 14:00 ~ 22:00（最後預約 21:00），國定假日店休，請改選其他日期預約！</p>
             </div>
           `;
           if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
@@ -1173,13 +1182,9 @@
           return;
         }
 
-        const checkDt = new Date(this.selectedDateStr + 'T00:00:00');
-        if (this.selectedDateStr >= '2026-11-01' && this.selectedDateStr <= '2026-12-31' && checkDt.getDay() === 5) {
-          alert('📌 115/11/1 ~ 115/12/31 每週五賴師傅回總部支援（板橋館週五休息），請選擇週一至週四 14:00~21:00 的時段預約喔！');
-          return;
-        }
-        if (checkDt.getDay() === 0 || checkDt.getDay() === 6) {
-          alert('📌 板橋館每週六、日固定公休，請選擇週一至週四 14:00~21:00 的時段預約喔！');
+        const closed = jxClosedReason(this.selectedDateStr);
+        if (closed) {
+          alert('📌 這天' + closed.text + '，請改選週一至週四 14:00~21:00 的時段預約喔！');
           return;
         }
 
